@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data:; style-src 'self'; font-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Scans">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Scans</title>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<section id="s-list" class="screen">
+  <header class="bar">
+    <h1>Scans</h1>
+    <button id="menuBtn" class="icon" aria-label="Menu">•••</button>
+  </header>
+  <div class="addRow">
+    <button id="cameraBtn" class="primary">Take photo</button>
+    <button id="filesBtn">Choose files</button>
+  </div>
+  <div id="installTip" class="tip" hidden>
+    <p><b>Use it like an app:</b> tap <b>Share</b> then <b>Add to Home Screen</b>, and add your scans from the home-screen icon. Safari and the home-screen app keep separate lists.</p>
+    <button id="installTipClose" class="link">Got it</button>
+  </div>
+  <input type="search" id="search" placeholder="Search titles, tags and scanned text" aria-label="Search" autocomplete="off">
+  <div id="filters" class="chips" role="group" aria-label="Filter"></div>
+  <ul id="list" class="items"></ul>
+  <div id="empty" class="empty" hidden>
+    <p class="big" id="emptyTitle"></p>
+    <p id="emptyText"></p>
+  </div>
+</section>
+
+<section id="s-busy" class="screen center" hidden>
+  <div class="spinner" aria-hidden="true"></div>
+  <p id="busyText" role="status">Reading…</p>
+</section>
+
+<section id="s-split" class="screen" hidden>
+  <header class="bar">
+    <button id="splitCancel" class="link">Cancel</button>
+    <h1 class="small" id="splitTitle"></h1>
+    <span class="barSpacer"></span>
+  </header>
+  <p class="hint">Are these pages of the same thing, like the two sides of a pamphlet?</p>
+  <div class="actions">
+    <button id="splitOne" class="primary wide">One item with all pages</button>
+    <button id="splitMany" class="wide">Separate items</button>
+  </div>
+</section>
+
+<section id="s-item" class="screen" hidden>
+  <header class="bar">
+    <button id="itemBack" class="link">‹ Scans</button>
+    <h1 class="small">Scan</h1>
+    <button id="itemDone" class="primary">Done</button>
+  </header>
+  <div id="pages" class="pages"></div>
+  <form id="itemForm" class="form" autocomplete="off">
+    <label>Title <input id="fTitle" maxlength="120" placeholder="e.g. Hardware store, Museum guide"></label>
+    <div class="two">
+      <label>Type <select id="fType"></select></label>
+      <label>Amount <input id="fAmount" maxlength="20" inputmode="decimal" placeholder="$0.00"></label>
+    </div>
+    <label>Date <input type="date" id="fDate"></label>
+    <label>Tags, separated by commas <input id="fTags" maxlength="300" autocapitalize="none" placeholder="e.g. taxes, travel"></label>
+    <div id="tagChips" class="chips wrap"></div>
+    <label>Notes <textarea id="fNotes" rows="2" maxlength="5000"></textarea></label>
+    <label>Text from the picture <textarea id="fText" rows="12" spellcheck="false"></textarea></label>
+  </form>
+  <div class="actions row">
+    <button id="copyText">Copy text</button>
+    <button id="reread">Read again</button>
+  </div>
+  <p class="hint" id="itemInfo"></p>
+  <div class="actions"><button id="itemDelete" class="danger wide">Delete scan</button></div>
+</section>
+
+<section id="s-page" class="screen" hidden>
+  <header class="bar">
+    <button id="pageBack" class="link">‹ Back</button>
+    <h1 class="small" id="pageTitle"></h1>
+    <span class="barSpacer"></span>
+  </header>
+  <div class="actions row">
+    <button id="pageRotate">Rotate</button>
+    <button id="pageDelete" class="danger">Remove page</button>
+  </div>
+  <img id="pageImg" class="full" alt="Scanned page">
+</section>
+
+<section id="s-menu" class="screen" hidden>
+  <header class="bar">
+    <h1 class="small">Scans</h1>
+    <button id="menuClose" class="primary">Close</button>
+  </header>
+  <div class="actions">
+    <button id="exportBtn" class="wide">Export everything (backup, or for an AI)</button>
+    <button id="exportSave" class="primary wide" hidden></button>
+    <button id="importBtn" class="wide">Import an export or organized list</button>
+  </div>
+  <p class="hint" id="backupLine"></p>
+  <div class="help">
+    <h3>Adding</h3>
+    <p>Photograph a receipt, pamphlet, letter or card, or choose pictures and PDFs. Good light, a flat page and filling the frame help the most. The text is read on this phone, in English.</p>
+    <h3>Organizing</h3>
+    <p>New scans wait under <b>To sort</b>. Open one, fix the title, type, date, amount and tags, then tap <b>Done</b>. The first guesses come from simple rules, so check them. Search looks through the scanned text too.</p>
+    <h3>Using an AI later</h3>
+    <p><b>Export</b> makes one zip with the pictures and a file called <b>scans.json</b> with all text and details. An AI can fill in that file, and importing the changed <b>scans.json</b> updates your scans here. For a single scan, <b>Copy text</b> is quicker.</p>
+    <h3>Your data</h3>
+    <p>Scans are stored only on this phone and the app sends them nowhere. Removing the app from your home screen deletes them, so export now and then and keep the zip somewhere safe.</p>
+  </div>
+  <p class="hint small" id="versionLine"></p>
+</section>
+
+<input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="fileInput" accept="image/*,application/pdf,.pdf" multiple hidden>
+<input type="file" id="pageInput" accept="image/*,application/pdf,.pdf" multiple hidden>
+<input type="file" id="importInput" accept=".zip,.json,application/zip,application/json" hidden>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
